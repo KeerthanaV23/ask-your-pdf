@@ -133,4 +133,3 @@ REST_FRAMEWORK = {
 }
 MEDIA_ROOT = BASE_DIR / "media"
 
-DATABASES = {"default": dj_database_url.config()}
