@@ -133,3 +133,20 @@ REST_FRAMEWORK = {
 }
 MEDIA_ROOT = BASE_DIR / "media"
 
+# Deployment
+DEBUG = os.environ.get("DEBUG") == "True"
+ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
+
+MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+if (BASE_DIR / "frontend" / "dist").exists():
+    WHITENOISE_ROOT = BASE_DIR / "frontend" / "dist"
+    WHITENOISE_INDEX_FILE = True
+
+# Rate limit: protects the Gemini quota
+REST_FRAMEWORK["DEFAULT_THROTTLE_CLASSES"] = [
+    "rest_framework.throttling.AnonRateThrottle",
+    "rest_framework.throttling.UserRateThrottle",
+]
+REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {"anon": "20/hour", "user": "60/hour"}
