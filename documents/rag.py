@@ -15,6 +15,8 @@ def embed_query(question):
     return next(iter(model.query_embed(question)))
 from google import genai
 
+MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
+
 def answer(question, chunks):
     context = "\n\n".join(f"[page {c.page_number}] {c.text}" for c in chunks)
     prompt = (
@@ -23,7 +25,10 @@ def answer(question, chunks):
         f"Context:\n{context}\n\nQuestion: {question}"
     )
     with genai.Client() as client:
-        response = client.models.generate_content(
-            model="gemini-3.5-flash", contents=prompt
-        )
-    return response.text
+        for model in MODELS:
+            try:
+                return client.models.generate_content(model=model, contents=prompt).text
+            except Exception as e:
+                print(f"{model} failed: {e}")
+                if model == MODELS[-1]:
+                    raise
