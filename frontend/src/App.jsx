@@ -59,10 +59,11 @@ export default function App() {
     form.append("question", q);
     setQuestion(""); setNotice(""); setBusy("ask");
     setChat((c) => [...c, { from: "me", text: q }]);
-    try {
+        try {
       const data = await api("/api/ask/", form);
-      const unknown = data.answer.includes("I don't know");
-      setChat((c) => [...c, { from: "ai", text: data.answer.replace(/\*\*/g, ""), pages: unknown ? [] : data.pages }]);
+      const cited = [...new Set([...data.answer.matchAll(/page (\d+)/gi)].map((m) => Number(m[1])))];
+      const clean = data.answer.replace(/\s*\[page[^\]]*\]/gi, "").replace(/\*\*/g, "");
+      setChat((c) => [...c, { from: "ai", text: clean, pages: cited }]);
     } catch (err) {
       setChat((c) => [...c, { from: "ai", text: err.message, error: true }]);
     }
